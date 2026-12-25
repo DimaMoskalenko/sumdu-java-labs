@@ -3,9 +3,11 @@ package ua.edu.sumdu.j2se.pr4;
 import java.util.Objects;
 
 /**
- * Розширена модель книги для Практичної роботи №5 (Варіант 2).
+ * Розширена модель книги з перевіркою вхідних даних та винятками IllegalArgumentException.
  */
 public class Book {
+
+    private static final int MAX_YEAR = 2026;
 
     private String title;
     private String author;
@@ -15,14 +17,15 @@ public class Book {
     private String publisher;
 
     /**
-     * Конструктор з параметрами для створення об'єкта Book.
+     * Створює об'єкт Book після перевірки всіх полів.
      *
-     * @param title     назва книги
-     * @param author    автор книги
-     * @param year      рік видання
-     * @param price     ціна книги
-     * @param isbn      ISBN книги
-     * @param publisher видавництво
+     * @param title     непорожня назва книги
+     * @param author    непорожній автор
+     * @param year      рік видання (1..2026)
+     * @param price     ціна (>= 0)
+     * @param isbn      непорожній ISBN
+     * @param publisher непорожнє видавництво
+     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
      */
     public Book(String title, String author, int year, double price, String isbn, String publisher) {
         setTitle(title);
@@ -36,38 +39,63 @@ public class Book {
     /** @return назва книги */
     public String getTitle() { return title; }
 
-    /** @param title назва книги */
-    public void setTitle(String title) { this.title = title; }
+    /** @param title непорожня назва книги @throws IllegalArgumentException якщо порожня/null */
+    public void setTitle(String title) {
+        this.title = requireNonBlank(title, "Назва книги не може бути порожньою.");
+    }
 
     /** @return автор книги */
     public String getAuthor() { return author; }
 
-    /** @param author автор книги */
-    public void setAuthor(String author) { this.author = author; }
+    /** @param author непорожній автор @throws IllegalArgumentException якщо порожній/null */
+    public void setAuthor(String author) {
+        this.author = requireNonBlank(author, "Автор книги не може бути порожнім.");
+    }
 
     /** @return рік видання */
     public int getYear() { return year; }
 
-    /** @param year рік видання */
-    public void setYear(int year) { this.year = year; }
+    /** @param year рік видання (1..2026) @throws IllegalArgumentException якщо поза межами */
+    public void setYear(int year) {
+        if (year <= 0 || year > MAX_YEAR) {
+            throw new IllegalArgumentException("Рік видання має бути в межах 1.." + MAX_YEAR + ".");
+        }
+        this.year = year;
+    }
 
     /** @return ціна книги */
     public double getPrice() { return price; }
 
-    /** @param price ціна книги */
-    public void setPrice(double price) { this.price = price; }
+    /** @param price ціна (>= 0) @throws IllegalArgumentException якщо від'ємна або NaN/Infinity */
+    public void setPrice(double price) {
+        if (Double.isNaN(price) || Double.isInfinite(price) || price < 0.0) {
+            throw new IllegalArgumentException("Ціна не може бути від'ємною або некоректною.");
+        }
+        this.price = price;
+    }
 
     /** @return ISBN книги */
     public String getIsbn() { return isbn; }
 
-    /** @param isbn ISBN книги */
-    public void setIsbn(String isbn) { this.isbn = isbn; }
+    /** @param isbn непорожній ISBN @throws IllegalArgumentException якщо порожній/null */
+    public void setIsbn(String isbn) {
+        this.isbn = requireNonBlank(isbn, "ISBN не може бути порожнім.");
+    }
 
     /** @return видавництво */
     public String getPublisher() { return publisher; }
 
-    /** @param publisher видавництво */
-    public void setPublisher(String publisher) { this.publisher = publisher; }
+    /** @param publisher непорожнє видавництво @throws IllegalArgumentException якщо порожнє/null */
+    public void setPublisher(String publisher) {
+        this.publisher = requireNonBlank(publisher, "Видавництво не може бути порожнім.");
+    }
+
+    private static String requireNonBlank(String value, String message) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(message);
+        }
+        return value.trim();
+    }
 
     @Override
     public String toString() {
