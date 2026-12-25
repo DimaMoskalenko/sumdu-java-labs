@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер для Практичної роботи №9 (Варіант 2) з роботою через input.txt.
+ * Консольний драйвер для Практичної роботи №10 (Варіант 2) з пошуком у колекції.
  */
 public class BookDriver {
 
@@ -33,14 +33,23 @@ public class BookDriver {
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1" -> createObjectMenu(scanner, books);
-                case "2" -> printAllBooks(books);
-                case "3" -> {
+                case "1":
+                    searchMenu(scanner, books);
+                    break;
+                case "2":
+                    createObjectMenu(scanner, books);
+                    break;
+                case "3":
+                    printAllBooks(books);
+                    break;
+                case "4":
                     storage.saveToFile(INPUT_FILE, books);
                     running = false;
                     System.out.println("Роботу програми завершено.");
-                }
-                default -> System.out.println("Помилка: оберіть пункт 1, 2 або 3.");
+                    break;
+                default:
+                    System.out.println("Помилка: оберіть пункт 1, 2, 3 або 4.");
+                    break;
             }
         }
 
@@ -49,17 +58,150 @@ public class BookDriver {
 
     private static void printHeader() {
         System.out.println("=======================================================");
-        System.out.println("Практична робота №9 | Варіант 2 | File I/O (input.txt)");
+        System.out.println("Практична робота №10 | Варіант 2 | Collection Search");
         System.out.println("Студент: Москаленко Дмитро, група ДСВ1-102");
         System.out.println("=======================================================");
     }
 
     private static void printMainMenu() {
         System.out.println("\n=== Головне меню ===");
-        System.out.println("1. Створити новий об'єкт");
-        System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу програми (зберегти у input.txt)");
+        System.out.println("1. Пошук об'єкта");
+        System.out.println("2. Створити новий об'єкт");
+        System.out.println("3. Вивести інформацію про всі об'єкти");
+        System.out.println("4. Завершити роботу програми (зберегти у input.txt)");
         System.out.print("Ваш вибір: ");
+    }
+
+    private static void searchMenu(Scanner scanner, List<Book> books) {
+        while (true) {
+            System.out.println("\n=== Підменю пошуку ===");
+            System.out.println("1. Пошук за автором");
+            System.out.println("2. Пошук за жанром");
+            System.out.println("3. Пошук за діапазоном цін");
+            System.out.println("0. Повернутися до головного меню");
+            System.out.print("Ваш вибір: ");
+            String choice = scanner.nextLine().trim();
+
+            if ("0".equals(choice)) {
+                return;
+            }
+
+            switch (choice) {
+                case "1":
+                    handleSearchByAuthor(scanner, books);
+                    break;
+                case "2":
+                    handleSearchByGenre(scanner, books);
+                    break;
+                case "3":
+                    handleSearchByPriceRange(scanner, books);
+                    break;
+                default:
+                    System.out.println("Помилка: оберіть критерій 1..3 або 0.");
+                    break;
+            }
+        }
+    }
+
+    private static void handleSearchByAuthor(Scanner scanner, List<Book> books) {
+        String query = readNonEmptyLine(scanner, "Введіть фрагмент імені автора: ");
+        List<Book> matches = findBooksByAuthor(books, query);
+        printSearchResults("автор містить \"" + query + "\"", matches);
+    }
+
+    private static void handleSearchByGenre(Scanner scanner, List<Book> books) {
+        BookGenre genre = readGenre(scanner);
+        List<Book> matches = findBooksByGenre(books, genre);
+        printSearchResults("жанр = " + genre.getLabel(), matches);
+    }
+
+    private static void handleSearchByPriceRange(Scanner scanner, List<Book> books) {
+        double minPrice = readDouble(scanner, "Мінімальна ціна: ");
+        double maxPrice = readDouble(scanner, "Максимальна ціна: ");
+        if (minPrice > maxPrice) {
+            System.out.println("Помилка: мінімальна ціна не може бути більшою за максимальну.");
+            return;
+        }
+        List<Book> matches = findBooksByPriceRange(books, minPrice, maxPrice);
+        printSearchResults("ціна в межах [" + minPrice + "; " + maxPrice + "]", matches);
+    }
+
+    /**
+     * Шукає книги за фрагментом імені автора без зміни вихідної колекції.
+     *
+     * @param books       вихідна колекція
+     * @param authorQuery пошуковий рядок
+     * @return список знайдених книг
+     */
+    public static List<Book> findBooksByAuthor(List<Book> books, String authorQuery) {
+        List<Book> result = new ArrayList<>();
+        if (books == null || authorQuery == null) {
+            return result;
+        }
+        String needle = authorQuery.trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book != null && book.getAuthor().toLowerCase(Locale.ROOT).contains(needle)) {
+                result.add(book);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає книги за жанром без зміни вихідної колекції.
+     *
+     * @param books вихідна колекція
+     * @param genre жанр для пошуку
+     * @return список знайдених книг
+     */
+    public static List<Book> findBooksByGenre(List<Book> books, BookGenre genre) {
+        List<Book> result = new ArrayList<>();
+        if (books == null || genre == null) {
+            return result;
+        }
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book != null && book.getGenre() == genre) {
+                result.add(book);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає книги за діапазоном цін (включно) без зміни вихідної колекції.
+     *
+     * @param books    вихідна колекція
+     * @param minPrice нижня межа ціни
+     * @param maxPrice верхня межа ціни
+     * @return список знайдених книг
+     */
+    public static List<Book> findBooksByPriceRange(List<Book> books, double minPrice, double maxPrice) {
+        List<Book> result = new ArrayList<>();
+        if (books == null) {
+            return result;
+        }
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            if (book != null && book.getPrice() >= minPrice && book.getPrice() <= maxPrice) {
+                result.add(book);
+            }
+        }
+        return result;
+    }
+
+    private static void printSearchResults(String criteria, List<Book> matches) {
+        if (matches.isEmpty()) {
+            System.out.println("За критерієм (" + criteria + ") жодного об'єкта не знайдено.");
+            return;
+        }
+        System.out.println("\n=== Результати пошуку (" + criteria + "): " + matches.size() + " ===");
+        for (int i = 0; i < matches.size(); i++) {
+            Book book = matches.get(i);
+            System.out.println((i + 1) + ". " + book.describe());
+            System.out.println("   " + book);
+        }
     }
 
     private static void createObjectMenu(Scanner scanner, List<Book> books) {
@@ -198,7 +340,9 @@ public class BookDriver {
                 System.out.println("  " + (i + 1) + ". " + values[i].getLabel());
             }
             int idx = readInt(scanner, "Номер жанру: ") - 1;
-            if (idx >= 0 && idx < values.length) return values[idx];
+            if (idx >= 0 && idx < values.length) {
+                return values[idx];
+            }
             System.out.println("Помилка: оберіть номер зі списку.");
         }
     }
@@ -211,7 +355,9 @@ public class BookDriver {
                 System.out.println("  " + (i + 1) + ". " + values[i].getLabel());
             }
             int idx = readInt(scanner, "Номер формату: ") - 1;
-            if (idx >= 0 && idx < values.length) return values[idx];
+            if (idx >= 0 && idx < values.length) {
+                return values[idx];
+            }
             System.out.println("Помилка: оберіть номер зі списку.");
         }
     }
@@ -220,7 +366,9 @@ public class BookDriver {
         while (true) {
             System.out.print(prompt);
             String line = scanner.nextLine().trim();
-            if (!line.isEmpty()) return line;
+            if (!line.isEmpty()) {
+                return line;
+            }
             System.out.println("Помилка: рядок не може бути порожнім.");
         }
     }
