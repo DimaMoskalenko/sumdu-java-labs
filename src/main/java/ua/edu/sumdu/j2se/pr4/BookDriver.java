@@ -5,16 +5,27 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
-/** Консольний драйвер для Практичної роботи №8 (Варіант 2). */
+/**
+ * Консольний драйвер для Практичної роботи №9 (Варіант 2) з роботою через input.txt.
+ */
 public class BookDriver {
 
+    private static final String INPUT_FILE = "input.txt";
+
+    /**
+     * Точка входу в програму.
+     *
+     * @param args аргументи командного рядка
+     */
     public static void main(String[] args) {
         printHeader();
 
         Scanner scanner = new Scanner(System.in);
         scanner.useLocale(Locale.US);
 
-        List<Book> books = new ArrayList<>();
+        BookStorage storage = new BookStorage();
+        List<Book> books = new ArrayList<>(storage.loadFromFile(INPUT_FILE));
+        System.out.println("Завантажено об'єктів з " + INPUT_FILE + ": " + books.size());
 
         boolean running = true;
         while (running) {
@@ -25,18 +36,20 @@ public class BookDriver {
                 case "1" -> createObjectMenu(scanner, books);
                 case "2" -> printAllBooks(books);
                 case "3" -> {
+                    storage.saveToFile(INPUT_FILE, books);
                     running = false;
                     System.out.println("Роботу програми завершено.");
                 }
                 default -> System.out.println("Помилка: оберіть пункт 1, 2 або 3.");
             }
         }
+
         scanner.close();
     }
 
     private static void printHeader() {
         System.out.println("=======================================================");
-        System.out.println("Практична робота №8 | Варіант 2 | 5-Class Hierarchy");
+        System.out.println("Практична робота №9 | Варіант 2 | File I/O (input.txt)");
         System.out.println("Студент: Москаленко Дмитро, група ДСВ1-102");
         System.out.println("=======================================================");
     }
@@ -45,7 +58,7 @@ public class BookDriver {
         System.out.println("\n=== Головне меню ===");
         System.out.println("1. Створити новий об'єкт");
         System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу програми");
+        System.out.println("3. Завершити роботу програми (зберегти у input.txt)");
         System.out.print("Ваш вибір: ");
     }
 
@@ -66,18 +79,26 @@ public class BookDriver {
         }
 
         try {
-            Book created = switch (typeChoice) {
-                case "1" -> createBook(scanner);
-                case "2" -> createEBook(scanner);
-                case "3" -> createPaperBook(scanner);
-                case "4" -> createAudioBook(scanner);
-                case "5" -> createReferenceBook(scanner);
-                default -> null;
-            };
-
-            if (created == null) {
-                System.out.println("Невірний вибір типу. Об'єкт не створено.");
-                return;
+            Book created;
+            switch (typeChoice) {
+                case "1":
+                    created = createBook(scanner);
+                    break;
+                case "2":
+                    created = createEBook(scanner);
+                    break;
+                case "3":
+                    created = createPaperBook(scanner);
+                    break;
+                case "4":
+                    created = createAudioBook(scanner);
+                    break;
+                case "5":
+                    created = createReferenceBook(scanner);
+                    break;
+                default:
+                    System.out.println("Невірний вибір типу. Об'єкт не створено.");
+                    return;
             }
             books.add(created);
             System.out.println("Об'єкт додано до колекції: " + created.describe());
