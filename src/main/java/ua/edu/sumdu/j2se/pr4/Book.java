@@ -2,11 +2,12 @@ package ua.edu.sumdu.j2se.pr4;
 
 import java.util.Objects;
 
-/** Модель книги з валідацією, конструктором копіювання, статичним лічильником та enum. */
+/**
+ * Базовий клас книги для Практичної роботи №7 (Варіант 2).
+ */
 public class Book {
 
     private static final int MAX_YEAR = 2026;
-    private static int createdCount = 0;
 
     private String title;
     private String author;
@@ -17,7 +18,18 @@ public class Book {
     private BookGenre genre;
     private BookFormat format;
 
-    /** Створює об'єкт Book з перевіркою параметрів. */
+    /**
+     * Створює об'єкт Book після перевірки вхідних параметрів.
+     *
+     * @param title     назва книги
+     * @param author    автор книги
+     * @param year      рік видання (1..2026)
+     * @param price     ціна (&gt;= 0)
+     * @param isbn      ISBN
+     * @param publisher видавництво
+     * @param genre     жанр книги
+     * @param format    формат видання
+     */
     public Book(String title, String author, int year, double price,
                 String isbn, String publisher, BookGenre genre, BookFormat format) {
         setTitle(title);
@@ -28,10 +40,13 @@ public class Book {
         setPublisher(publisher);
         setGenre(genre);
         setFormat(format);
-        createdCount++;
     }
 
-    /** Конструктор копіювання. */
+    /**
+     * Конструктор копіювання.
+     *
+     * @param other вихідний об'єкт Book
+     */
     public Book(Book other) {
         if (other == null) {
             throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
@@ -44,25 +59,28 @@ public class Book {
         this.publisher = other.publisher;
         this.genre = other.genre;
         this.format = other.format;
-        createdCount++;
     }
 
-    /** @return кількість створених об'єктів Book */
-    public static int getCreatedCount() {
-        return createdCount;
-    }
-
+    /** @return назва книги */
     public String getTitle() { return title; }
+
+    /** @param title непорожня назва книги */
     public void setTitle(String title) {
         this.title = requireNonBlank(title, "Назва книги не може бути порожньою.");
     }
 
+    /** @return автор книги */
     public String getAuthor() { return author; }
+
+    /** @param author непорожній автор */
     public void setAuthor(String author) {
         this.author = requireNonBlank(author, "Автор книги не може бути порожнім.");
     }
 
+    /** @return рік видання */
     public int getYear() { return year; }
+
+    /** @param year рік видання (1..2026) */
     public void setYear(int year) {
         if (year <= 0 || year > MAX_YEAR) {
             throw new IllegalArgumentException("Рік видання має бути в межах 1.." + MAX_YEAR + ".");
@@ -70,7 +88,10 @@ public class Book {
         this.year = year;
     }
 
+    /** @return ціна книги */
     public double getPrice() { return price; }
+
+    /** @param price ціна (&gt;= 0) */
     public void setPrice(double price) {
         if (Double.isNaN(price) || Double.isInfinite(price) || price < 0.0) {
             throw new IllegalArgumentException("Ціна не може бути від'ємною або некоректною.");
@@ -78,17 +99,26 @@ public class Book {
         this.price = price;
     }
 
+    /** @return ISBN */
     public String getIsbn() { return isbn; }
+
+    /** @param isbn непорожній ISBN */
     public void setIsbn(String isbn) {
         this.isbn = requireNonBlank(isbn, "ISBN не може бути порожнім.");
     }
 
+    /** @return видавництво */
     public String getPublisher() { return publisher; }
+
+    /** @param publisher непорожнє видавництво */
     public void setPublisher(String publisher) {
         this.publisher = requireNonBlank(publisher, "Видавництво не може бути порожнім.");
     }
 
+    /** @return жанр книги */
     public BookGenre getGenre() { return genre; }
+
+    /** @param genre жанр книги */
     public void setGenre(BookGenre genre) {
         if (genre == null) {
             throw new IllegalArgumentException("Жанр книги не може бути null.");
@@ -96,12 +126,24 @@ public class Book {
         this.genre = genre;
     }
 
+    /** @return формат видання */
     public BookFormat getFormat() { return format; }
+
+    /** @param format формат видання */
     public void setFormat(BookFormat format) {
         if (format == null) {
             throw new IllegalArgumentException("Формат видання не може бути null.");
         }
         this.format = format;
+    }
+
+    /**
+     * Повертає короткий поліморфний опис книги.
+     *
+     * @return опис типу та назви
+     */
+    public String describe() {
+        return "[Book] " + title + " — " + author + " (" + year + ")";
     }
 
     private static String requireNonBlank(String value, String message) {
