@@ -2,12 +2,11 @@ package ua.edu.sumdu.j2se.pr4;
 
 import java.util.Objects;
 
-/**
- * Розширена модель книги з перевіркою вхідних даних та винятками IllegalArgumentException.
- */
+/** Модель книги з валідацією, конструктором копіювання, статичним лічильником та enum. */
 public class Book {
 
     private static final int MAX_YEAR = 2026;
+    private static int createdCount = 0;
 
     private String title;
     private String author;
@@ -15,47 +14,55 @@ public class Book {
     private double price;
     private String isbn;
     private String publisher;
+    private BookGenre genre;
+    private BookFormat format;
 
-    /**
-     * Створює об'єкт Book після перевірки всіх полів.
-     *
-     * @param title     непорожня назва книги
-     * @param author    непорожній автор
-     * @param year      рік видання (1..2026)
-     * @param price     ціна (>= 0)
-     * @param isbn      непорожній ISBN
-     * @param publisher непорожнє видавництво
-     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
-     */
-    public Book(String title, String author, int year, double price, String isbn, String publisher) {
+    /** Створює об'єкт Book з перевіркою параметрів. */
+    public Book(String title, String author, int year, double price,
+                String isbn, String publisher, BookGenre genre, BookFormat format) {
         setTitle(title);
         setAuthor(author);
         setYear(year);
         setPrice(price);
         setIsbn(isbn);
         setPublisher(publisher);
+        setGenre(genre);
+        setFormat(format);
+        createdCount++;
     }
 
-    /** @return назва книги */
-    public String getTitle() { return title; }
+    /** Конструктор копіювання. */
+    public Book(Book other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
+        }
+        this.title = other.title;
+        this.author = other.author;
+        this.year = other.year;
+        this.price = other.price;
+        this.isbn = other.isbn;
+        this.publisher = other.publisher;
+        this.genre = other.genre;
+        this.format = other.format;
+        createdCount++;
+    }
 
-    /** @param title непорожня назва книги @throws IllegalArgumentException якщо порожня/null */
+    /** @return кількість створених об'єктів Book */
+    public static int getCreatedCount() {
+        return createdCount;
+    }
+
+    public String getTitle() { return title; }
     public void setTitle(String title) {
         this.title = requireNonBlank(title, "Назва книги не може бути порожньою.");
     }
 
-    /** @return автор книги */
     public String getAuthor() { return author; }
-
-    /** @param author непорожній автор @throws IllegalArgumentException якщо порожній/null */
     public void setAuthor(String author) {
         this.author = requireNonBlank(author, "Автор книги не може бути порожнім.");
     }
 
-    /** @return рік видання */
     public int getYear() { return year; }
-
-    /** @param year рік видання (1..2026) @throws IllegalArgumentException якщо поза межами */
     public void setYear(int year) {
         if (year <= 0 || year > MAX_YEAR) {
             throw new IllegalArgumentException("Рік видання має бути в межах 1.." + MAX_YEAR + ".");
@@ -63,10 +70,7 @@ public class Book {
         this.year = year;
     }
 
-    /** @return ціна книги */
     public double getPrice() { return price; }
-
-    /** @param price ціна (>= 0) @throws IllegalArgumentException якщо від'ємна або NaN/Infinity */
     public void setPrice(double price) {
         if (Double.isNaN(price) || Double.isInfinite(price) || price < 0.0) {
             throw new IllegalArgumentException("Ціна не може бути від'ємною або некоректною.");
@@ -74,20 +78,30 @@ public class Book {
         this.price = price;
     }
 
-    /** @return ISBN книги */
     public String getIsbn() { return isbn; }
-
-    /** @param isbn непорожній ISBN @throws IllegalArgumentException якщо порожній/null */
     public void setIsbn(String isbn) {
         this.isbn = requireNonBlank(isbn, "ISBN не може бути порожнім.");
     }
 
-    /** @return видавництво */
     public String getPublisher() { return publisher; }
-
-    /** @param publisher непорожнє видавництво @throws IllegalArgumentException якщо порожнє/null */
     public void setPublisher(String publisher) {
         this.publisher = requireNonBlank(publisher, "Видавництво не може бути порожнім.");
+    }
+
+    public BookGenre getGenre() { return genre; }
+    public void setGenre(BookGenre genre) {
+        if (genre == null) {
+            throw new IllegalArgumentException("Жанр книги не може бути null.");
+        }
+        this.genre = genre;
+    }
+
+    public BookFormat getFormat() { return format; }
+    public void setFormat(BookFormat format) {
+        if (format == null) {
+            throw new IllegalArgumentException("Формат видання не може бути null.");
+        }
+        this.format = format;
     }
 
     private static String requireNonBlank(String value, String message) {
@@ -101,7 +115,8 @@ public class Book {
     public String toString() {
         return "Book{" + "title='" + title + '\'' + ", author='" + author + '\''
                 + ", year=" + year + ", price=" + price
-                + ", isbn='" + isbn + '\'' + ", publisher='" + publisher + '\'' + '}';
+                + ", isbn='" + isbn + '\'' + ", publisher='" + publisher + '\''
+                + ", genre=" + genre.getLabel() + ", format=" + format.getLabel() + '}';
     }
 
     @Override
@@ -113,11 +128,13 @@ public class Book {
                 && Objects.equals(title, book.title)
                 && Objects.equals(author, book.author)
                 && Objects.equals(isbn, book.isbn)
-                && Objects.equals(publisher, book.publisher);
+                && Objects.equals(publisher, book.publisher)
+                && genre == book.genre
+                && format == book.format;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(title, author, year, price, isbn, publisher);
+        return Objects.hash(title, author, year, price, isbn, publisher, genre, format);
     }
 }
