@@ -3,35 +3,35 @@ package ua.edu.sumdu.j2se.pr4;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Модульні тести JUnit 5 для перевірки валідації та винятків класу Book.
- */
+/** Автотести JUnit 5 для перевірки копіювання, лічильника, enum та каталогу. */
 class BookTest {
 
     @Test
     void shouldThrowExceptionWhenInvalidValueInSetter() {
         Book book = new Book("Clean Code", "Robert C. Martin", 2008, 42.50,
-                "978-0132350884", "Prentice Hall");
-
+                "978-0132350884", "Prentice Hall", BookGenre.PROGRAMMING, BookFormat.PAPERBACK);
         assertThrows(IllegalArgumentException.class, () -> book.setPrice(-10.0));
         assertThrows(IllegalArgumentException.class, () -> book.setYear(0));
-        assertThrows(IllegalArgumentException.class, () -> book.setTitle("   "));
+        assertThrows(IllegalArgumentException.class, () -> book.setGenre(null));
     }
 
     @Test
-    void shouldThrowExceptionWhenInvalidConstructorData() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new Book("", "Author", -5, 10.0, "", "Publisher"));
+    void shouldCopyBookAndIncrementStaticCounter() {
+        int before = Book.getCreatedCount();
+        Book original = new Book("Effective Java", "Joshua Bloch", 2018, 49.99,
+                "978-0134685991", "Addison-Wesley", BookGenre.ARCHITECTURE, BookFormat.HARDCOVER);
+        Book copy = new Book(original);
+        assertEquals(original, copy);
+        assertEquals(before + 2, Book.getCreatedCount());
     }
 
     @Test
-    void shouldCreateValidBookAndCompareWithEquals() {
-        Book b1 = new Book("Effective Java", "Joshua Bloch", 2018, 49.99,
-                "978-0134685991", "Addison-Wesley");
-        Book b2 = new Book("Effective Java", "Joshua Bloch", 2018, 49.99,
-                "978-0134685991", "Addison-Wesley");
-
-        assertEquals(b1, b2);
-        assertEquals(b1.hashCode(), b2.hashCode());
+    void shouldAggregateBooksInCatalog() {
+        BookCatalog catalog = new BookCatalog("Тестовий каталог");
+        Book b1 = new Book("Clean Code", "Robert C. Martin", 2008, 40.0,
+                "978-0132350884", "Prentice Hall", BookGenre.PROGRAMMING, BookFormat.PAPERBACK);
+        catalog.addBook(b1);
+        assertEquals(1, catalog.countByGenre(BookGenre.PROGRAMMING));
+        assertEquals(40.0, catalog.calculateTotalPrice(), 0.001);
     }
 }
