@@ -5,16 +5,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
-/**
- * Консольний драйвер для Практичної роботи №7 (Варіант 2).
- */
+/** Консольний драйвер для Практичної роботи №8 (Варіант 2). */
 public class BookDriver {
 
-    /**
-     * Точка входу в програму.
-     *
-     * @param args аргументи командного рядка
-     */
     public static void main(String[] args) {
         printHeader();
 
@@ -22,123 +15,157 @@ public class BookDriver {
         scanner.useLocale(Locale.US);
 
         List<Book> books = new ArrayList<>();
-        books.add(new Book("Clean Code", "Robert C. Martin", 2008, 42.50,
-                "978-0132350884", "Prentice Hall", BookGenre.PROGRAMMING, BookFormat.PAPERBACK));
-        books.add(new EBook("Effective Java (EPUB)", "Joshua Bloch", 2018, 34.99,
-                "978-0134685991", "Addison-Wesley", BookGenre.ARCHITECTURE, 12.4, "EPUB"));
-        books.add(new PaperBook("Design Patterns", "Erich Gamma", 1994, 55.00,
-                "978-0201633610", "Addison-Wesley", BookGenre.ARCHITECTURE, BookFormat.HARDCOVER, 395, 720.0));
 
         boolean running = true;
         while (running) {
-            printMenu();
+            printMainMenu();
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
-                case "1" -> books.add(createBaseBook(scanner));
-                case "2" -> books.add(createEBook(scanner));
-                case "3" -> books.add(createPaperBook(scanner));
-                case "4" -> printBooksPolymorphic(books);
-                case "5" -> {
+                case "1" -> createObjectMenu(scanner, books);
+                case "2" -> printAllBooks(books);
+                case "3" -> {
                     running = false;
-                    System.out.println("Роботу завершено.");
+                    System.out.println("Роботу програми завершено.");
                 }
-                default -> System.out.println("Помилка: оберіть пункт меню 1..5.");
+                default -> System.out.println("Помилка: оберіть пункт 1, 2 або 3.");
             }
         }
-
         scanner.close();
     }
 
     private static void printHeader() {
-        System.out.println("====================================================");
-        System.out.println("Практична робота №7 | Варіант 2 | ArrayList & Polymorphism");
+        System.out.println("=======================================================");
+        System.out.println("Практична робота №8 | Варіант 2 | 5-Class Hierarchy");
         System.out.println("Студент: Москаленко Дмитро, група ДСВ1-102");
-        System.out.println("====================================================");
+        System.out.println("=======================================================");
     }
 
-    private static void printMenu() {
-        System.out.println("\n=== Меню ===");
-        System.out.println("1. Створити базовий об'єкт Book");
-        System.out.println("2. Створити електронну книгу EBook");
-        System.out.println("3. Створити паперову книгу PaperBook");
-        System.out.println("4. Вивести інформацію про всі об'єкти (поліморфізм)");
-        System.out.println("5. Завершити роботу");
+    private static void printMainMenu() {
+        System.out.println("\n=== Головне меню ===");
+        System.out.println("1. Створити новий об'єкт");
+        System.out.println("2. Вивести інформацію про всі об'єкти");
+        System.out.println("3. Завершити роботу програми");
         System.out.print("Ваш вибір: ");
     }
 
-    private static Book createBaseBook(Scanner scanner) {
-        while (true) {
-            String title = readNonEmptyLine(scanner, "Назва: ");
-            String author = readNonEmptyLine(scanner, "Автор: ");
-            int year = readInt(scanner, "Рік: ");
-            double price = readDouble(scanner, "Ціна: ");
-            String isbn = readNonEmptyLine(scanner, "ISBN: ");
-            String publisher = readNonEmptyLine(scanner, "Видавництво: ");
-            BookGenre genre = readGenre(scanner);
-            BookFormat format = readFormat(scanner);
+    private static void createObjectMenu(Scanner scanner, List<Book> books) {
+        System.out.println("\nОберіть тип об'єкта:");
+        System.out.println("1. Book (базова книга)");
+        System.out.println("2. EBook (електронна книга)");
+        System.out.println("3. PaperBook (паперова книга)");
+        System.out.println("4. AudioBook (аудіокнига)");
+        System.out.println("5. ReferenceBook (довідкове видання)");
+        System.out.println("0. Повернутися до головного меню");
+        System.out.print("Ваш вибір: ");
+        String typeChoice = scanner.nextLine().trim();
 
-            try {
-                Book book = new Book(title, author, year, price, isbn, publisher, genre, format);
-                System.out.println("Додано Book.");
-                return book;
-            } catch (IllegalArgumentException e) {
-                System.out.println("Помилка: " + e.getMessage());
-            }
+        if ("0".equals(typeChoice)) {
+            System.out.println("Повернення до головного меню без створення об'єкта.");
+            return;
         }
+
+        try {
+            Book created = switch (typeChoice) {
+                case "1" -> createBook(scanner);
+                case "2" -> createEBook(scanner);
+                case "3" -> createPaperBook(scanner);
+                case "4" -> createAudioBook(scanner);
+                case "5" -> createReferenceBook(scanner);
+                default -> null;
+            };
+
+            if (created == null) {
+                System.out.println("Невірний вибір типу. Об'єкт не створено.");
+                return;
+            }
+            books.add(created);
+            System.out.println("Об'єкт додано до колекції: " + created.describe());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка створення об'єкта: " + e.getMessage());
+        }
+    }
+
+    private static Book createBook(Scanner scanner) {
+        String title = readNonEmptyLine(scanner, "Назва: ");
+        String author = readNonEmptyLine(scanner, "Автор: ");
+        int year = readInt(scanner, "Рік: ");
+        double price = readDouble(scanner, "Ціна: ");
+        String isbn = readNonEmptyLine(scanner, "ISBN: ");
+        String publisher = readNonEmptyLine(scanner, "Видавництво: ");
+        BookGenre genre = readGenre(scanner);
+        BookFormat format = readFormat(scanner);
+        return new Book(title, author, year, price, isbn, publisher, genre, format);
     }
 
     private static EBook createEBook(Scanner scanner) {
-        while (true) {
-            String title = readNonEmptyLine(scanner, "Назва: ");
-            String author = readNonEmptyLine(scanner, "Автор: ");
-            int year = readInt(scanner, "Рік: ");
-            double price = readDouble(scanner, "Ціна: ");
-            String isbn = readNonEmptyLine(scanner, "ISBN: ");
-            String publisher = readNonEmptyLine(scanner, "Видавництво: ");
-            BookGenre genre = readGenre(scanner);
-            double sizeMb = readDouble(scanner, "Розмір файлу (МБ): ");
-            String fileFormat = readNonEmptyLine(scanner, "Формат файлу (EPUB/PDF): ");
-
-            try {
-                EBook ebook = new EBook(title, author, year, price, isbn, publisher, genre, sizeMb, fileFormat);
-                System.out.println("Додано EBook.");
-                return ebook;
-            } catch (IllegalArgumentException e) {
-                System.out.println("Помилка: " + e.getMessage());
-            }
-        }
+        String title = readNonEmptyLine(scanner, "Назва: ");
+        String author = readNonEmptyLine(scanner, "Автор: ");
+        int year = readInt(scanner, "Рік: ");
+        double price = readDouble(scanner, "Ціна: ");
+        String isbn = readNonEmptyLine(scanner, "ISBN: ");
+        String publisher = readNonEmptyLine(scanner, "Видавництво: ");
+        BookGenre genre = readGenre(scanner);
+        double sizeMb = readDouble(scanner, "Розмір файлу (МБ): ");
+        String fileFormat = readNonEmptyLine(scanner, "Формат файлу (EPUB/PDF): ");
+        return new EBook(title, author, year, price, isbn, publisher, genre, sizeMb, fileFormat);
     }
 
     private static PaperBook createPaperBook(Scanner scanner) {
-        while (true) {
-            String title = readNonEmptyLine(scanner, "Назва: ");
-            String author = readNonEmptyLine(scanner, "Автор: ");
-            int year = readInt(scanner, "Рік: ");
-            double price = readDouble(scanner, "Ціна: ");
-            String isbn = readNonEmptyLine(scanner, "ISBN: ");
-            String publisher = readNonEmptyLine(scanner, "Видавництво: ");
-            BookGenre genre = readGenre(scanner);
-            BookFormat format = readFormat(scanner);
-            int pages = readInt(scanner, "Кількість сторінок: ");
-            double weight = readDouble(scanner, "Вага (г): ");
-
-            try {
-                PaperBook paper = new PaperBook(title, author, year, price, isbn, publisher, genre, format, pages, weight);
-                System.out.println("Додано PaperBook.");
-                return paper;
-            } catch (IllegalArgumentException e) {
-                System.out.println("Помилка: " + e.getMessage());
-            }
-        }
+        String title = readNonEmptyLine(scanner, "Назва: ");
+        String author = readNonEmptyLine(scanner, "Автор: ");
+        int year = readInt(scanner, "Рік: ");
+        double price = readDouble(scanner, "Ціна: ");
+        String isbn = readNonEmptyLine(scanner, "ISBN: ");
+        String publisher = readNonEmptyLine(scanner, "Видавництво: ");
+        BookGenre genre = readGenre(scanner);
+        BookFormat format = readFormat(scanner);
+        int pages = readInt(scanner, "Кількість сторінок: ");
+        double weight = readDouble(scanner, "Вага (г): ");
+        return new PaperBook(title, author, year, price, isbn, publisher, genre, format, pages, weight);
     }
 
-    private static void printBooksPolymorphic(List<Book> books) {
-        System.out.println("\n=== Усі книги (" + books.size() + ") ===");
+    private static AudioBook createAudioBook(Scanner scanner) {
+        String title = readNonEmptyLine(scanner, "Назва: ");
+        String author = readNonEmptyLine(scanner, "Автор: ");
+        int year = readInt(scanner, "Рік: ");
+        double price = readDouble(scanner, "Ціна: ");
+        String isbn = readNonEmptyLine(scanner, "ISBN: ");
+        String publisher = readNonEmptyLine(scanner, "Видавництво: ");
+        BookGenre genre = readGenre(scanner);
+        double sizeMb = readDouble(scanner, "Розмір файлу (МБ): ");
+        String fileFormat = readNonEmptyLine(scanner, "Формат файлу (MP3/M4B): ");
+        String narrator = readNonEmptyLine(scanner, "Читець: ");
+        int duration = readInt(scanner, "Тривалість (хв): ");
+        return new AudioBook(title, author, year, price, isbn, publisher, genre, sizeMb, fileFormat, narrator, duration);
+    }
+
+    private static ReferenceBook createReferenceBook(Scanner scanner) {
+        String title = readNonEmptyLine(scanner, "Назва: ");
+        String author = readNonEmptyLine(scanner, "Автор: ");
+        int year = readInt(scanner, "Рік: ");
+        double price = readDouble(scanner, "Ціна: ");
+        String isbn = readNonEmptyLine(scanner, "ISBN: ");
+        String publisher = readNonEmptyLine(scanner, "Видавництво: ");
+        BookGenre genre = readGenre(scanner);
+        BookFormat format = readFormat(scanner);
+        int pages = readInt(scanner, "Кількість сторінок: ");
+        double weight = readDouble(scanner, "Вага (г): ");
+        String code = readNonEmptyLine(scanner, "Шифр видання: ");
+        String section = readNonEmptyLine(scanner, "Секція бібліотеки: ");
+        return new ReferenceBook(title, author, year, price, isbn, publisher, genre, format, pages, weight, code, section);
+    }
+
+    private static void printAllBooks(List<Book> books) {
+        if (books.isEmpty()) {
+            System.out.println("Колекція порожня.");
+            return;
+        }
+        System.out.println("\n=== Усі об'єкти в колекції (" + books.size() + ") ===");
         for (int i = 0; i < books.size(); i++) {
-            Book item = books.get(i);
-            System.out.println((i + 1) + ". " + item.describe());
-            System.out.println("   " + item);
+            Book book = books.get(i);
+            System.out.println((i + 1) + ". " + book.describe());
+            System.out.println("   " + book);
         }
     }
 
