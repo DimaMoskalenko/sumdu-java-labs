@@ -141,7 +141,7 @@ public class BookStorage {
                 } else if (parts.length != 9) {
                     throw new IllegalArgumentException("Невірна кількість полів для BOOK");
                 }
-                book = new Book(unescape(parts[1]), unescape(parts[2]),
+                book = new ConcreteBook(unescape(parts[1]), unescape(parts[2]),
                         Integer.parseInt(parts[3].trim()), Double.parseDouble(parts[4].trim()),
                         unescape(parts[5]), unescape(parts[6]),
                         BookGenre.valueOf(parts[7].trim()), BookFormat.valueOf(parts[8].trim()));
