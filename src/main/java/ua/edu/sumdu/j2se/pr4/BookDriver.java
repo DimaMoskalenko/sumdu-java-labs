@@ -126,6 +126,7 @@ public class BookDriver {
             System.out.println("1. Пошук за автором");
             System.out.println("2. Пошук за жанром");
             System.out.println("3. Пошук за діапазоном цін");
+            System.out.println("4. Пошук за UUID");
             System.out.println("0. Повернутися до головного меню");
             System.out.print("Ваш вибір: ");
             String choice = scanner.nextLine().trim();
@@ -153,8 +154,21 @@ public class BookDriver {
                     printSearchResults("ціна [" + minPrice + "; " + maxPrice + "]",
                             library.findBooksByPriceRange(minPrice, maxPrice));
                     break;
+                case "4":
+                    String uuidInput = readNonEmptyLine(scanner, "Введіть UUID: ");
+                    try {
+                        BookItem found = library.findBookByUuid(uuidInput);
+                        if (found == null) {
+                            System.out.println("Книгу з таким UUID не знайдено.");
+                        } else {
+                            System.out.println("Знайдено: " + found);
+                        }
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Помилка: некоректний формат UUID.");
+                    }
+                    break;
                 default:
-                    System.out.println("Помилка: оберіть 1..3 або 0.");
+                    System.out.println("Помилка: оберіть 1..4 або 0.");
                     break;
             }
         }
