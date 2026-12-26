@@ -139,7 +139,7 @@ public class BookDriver {
             } else {
                 System.out.println("Об'єкт не знайдено у колекції.");
             }
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFieldValueException | ObjectNotFoundException | IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }
@@ -166,11 +166,11 @@ public class BookDriver {
             return;
         }
 
-        boolean removed = library.delete(target);
-        if (removed) {
+        try {
+            library.delete(target);
             System.out.println("Книгу успішно видалено.");
-        } else {
-            System.out.println("Об'єкт не знайдено у колекції.");
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
 
@@ -308,7 +308,7 @@ public class BookDriver {
             int quantity = readInt(scanner, "Кількість примірників: ");
             library.addNewBook(created, quantity);
             System.out.println("Оновлено фонд. Усього примірників: " + library.getTotalCopies());
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidFieldValueException | ObjectNotFoundException | IllegalArgumentException e) {
             System.out.println("Помилка: " + e.getMessage());
         }
     }

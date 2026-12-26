@@ -28,10 +28,10 @@ public class Library {
 
     public void addNewBook(Book bk, int quantity) {
         if (bk == null) {
-            throw new IllegalArgumentException("Книга не може бути null.");
+            throw new InvalidFieldValueException("Книга не може бути null.");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість має бути більшою за 0.");
+            throw new InvalidFieldValueException("Кількість має бути більшою за 0.");
         }
 
         for (int i = 0; i < items.size(); i++) {
@@ -65,7 +65,7 @@ public class Library {
                 return true;
             }
         }
-        return false;
+        throw new ObjectNotFoundException("Книгу для оновлення не знайдено у бібліотеці.");
     }
 
     /**
@@ -87,7 +87,7 @@ public class Library {
                 return true;
             }
         }
-        return false;
+        throw new ObjectNotFoundException("Книгу для видалення не знайдено у бібліотеці.");
     }
 
     public List<BookItem> getItems() {

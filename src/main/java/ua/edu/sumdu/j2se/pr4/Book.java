@@ -2,17 +2,15 @@ package ua.edu.sumdu.j2se.pr4;
 
 import java.util.Locale;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
- * Абстрактний базовий клас книги для Лабораторної роботи №16 (Варіант 2).
- * Реалізує Comparable та Identifiable.
+ * Абстрактний базовий клас книги для Лабораторної роботи №18 (Варіант 2).
+ * Валідує поля через власний виняток InvalidFieldValueException.
  */
-public abstract class Book implements Comparable<Book>, Identifiable {
+public abstract class Book implements Comparable<Book> {
 
     private static final int MAX_YEAR = 2026;
 
-    private UUID uuid;
     private String title;
     private String author;
     private int year;
@@ -24,7 +22,6 @@ public abstract class Book implements Comparable<Book>, Identifiable {
 
     public Book(String title, String author, int year, double price,
                 String isbn, String publisher, BookGenre genre, BookFormat format) {
-        this.uuid = UUID.randomUUID();
         setTitle(title);
         setAuthor(author);
         setYear(year);
@@ -37,9 +34,8 @@ public abstract class Book implements Comparable<Book>, Identifiable {
 
     public Book(Book other) {
         if (other == null) {
-            throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
+            throw new InvalidFieldValueException("Об'єкт для копіювання не може бути null.");
         }
-        this.uuid = other.uuid != null ? other.uuid : UUID.randomUUID();
         this.title = other.title;
         this.author = other.author;
         this.year = other.year;
@@ -48,18 +44,6 @@ public abstract class Book implements Comparable<Book>, Identifiable {
         this.publisher = other.publisher;
         this.genre = other.genre;
         this.format = other.format;
-    }
-
-    @Override
-    public UUID getUuid() {
-        return uuid;
-    }
-
-    public void setUuid(UUID uuid) {
-        if (uuid == null) {
-            throw new IllegalArgumentException("UUID не може бути null.");
-        }
-        this.uuid = uuid;
     }
 
     public String getTitle() { return title; }
@@ -78,7 +62,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
 
     public void setYear(int year) {
         if (year <= 0 || year > MAX_YEAR) {
-            throw new IllegalArgumentException("Рік видання має бути в межах 1.." + MAX_YEAR + ".");
+            throw new InvalidFieldValueException("Рік видання має бути в межах 1.." + MAX_YEAR + ".");
         }
         this.year = year;
     }
@@ -87,7 +71,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
 
     public void setPrice(double price) {
         if (Double.isNaN(price) || Double.isInfinite(price) || price < 0.0) {
-            throw new IllegalArgumentException("Ціна не може бути від'ємною або некоректною.");
+            throw new InvalidFieldValueException("Ціна не може бути від'ємною або некоректною.");
         }
         this.price = price;
     }
@@ -108,7 +92,7 @@ public abstract class Book implements Comparable<Book>, Identifiable {
 
     public void setGenre(BookGenre genre) {
         if (genre == null) {
-            throw new IllegalArgumentException("Жанр книги не може бути null.");
+            throw new InvalidFieldValueException("Жанр книги не може бути null.");
         }
         this.genre = genre;
     }
@@ -117,17 +101,13 @@ public abstract class Book implements Comparable<Book>, Identifiable {
 
     public void setFormat(BookFormat format) {
         if (format == null) {
-            throw new IllegalArgumentException("Формат видання не може бути null.");
+            throw new InvalidFieldValueException("Формат видання не може бути null.");
         }
         this.format = format;
     }
 
-    public String describeShort() {
-        return getClass().getSimpleName() + ": " + title + " | UUID: " + uuid;
-    }
-
     public String describe() {
-        return "[Book] " + title + " — " + author + " (" + year + ") [UUID: " + uuid + "]";
+        return "[Book] " + title + " — " + author + " (" + year + ")";
     }
 
     @Override
@@ -160,14 +140,14 @@ public abstract class Book implements Comparable<Book>, Identifiable {
 
     private static String requireNonBlank(String value, String message) {
         if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException(message);
+            throw new InvalidFieldValueException(message);
         }
         return value.trim();
     }
 
     @Override
     public String toString() {
-        return "Book{" + "uuid=" + uuid + ", title='" + title + '\'' + ", author='" + author + '\''
+        return "Book{" + "title='" + title + '\'' + ", author='" + author + '\''
                 + ", year=" + year + ", price=" + price
                 + ", isbn='" + isbn + '\'' + ", publisher='" + publisher + '\''
                 + ", genre=" + genre.getLabel() + ", format=" + format.getLabel() + '}';
@@ -182,11 +162,18 @@ public abstract class Book implements Comparable<Book>, Identifiable {
             return false;
         }
         Book book = (Book) o;
-        return Objects.equals(uuid, book.uuid);
+        return year == book.year
+                && Double.compare(book.price, price) == 0
+                && Objects.equals(title, book.title)
+                && Objects.equals(author, book.author)
+                && Objects.equals(isbn, book.isbn)
+                && Objects.equals(publisher, book.publisher)
+                && genre == book.genre
+                && format == book.format;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(uuid);
+        return Objects.hash(title, author, year, price, isbn, publisher, genre, format);
     }
 }
