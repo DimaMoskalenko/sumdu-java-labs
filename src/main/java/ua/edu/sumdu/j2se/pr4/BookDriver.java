@@ -5,17 +5,12 @@ import java.util.Locale;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер для Практичної роботи №14 (Варіант 2) з Comparator через анонімні класи.
+ * Консольний драйвер для Лабораторної роботи №17 (Варіант 2): update та delete через Library.
  */
 public class BookDriver {
 
     private static final String INPUT_FILE = "input.txt";
 
-    /**
-     * Точка входу в програму.
-     *
-     * @param args аргументи командного рядка
-     */
     public static void main(String[] args) {
         printHeader();
 
@@ -41,18 +36,24 @@ public class BookDriver {
                     createObjectMenu(scanner, library);
                     break;
                 case "3":
-                    printLibrary(library);
+                    updateBookMenu(scanner, library);
                     break;
                 case "4":
-                    sortMenu(scanner, library);
+                    deleteBookMenu(scanner, library);
                     break;
                 case "5":
+                    printLibrary(library);
+                    break;
+                case "6":
+                    sortMenu(scanner, library);
+                    break;
+                case "7":
                     storage.saveLibrary(INPUT_FILE, library);
                     running = false;
                     System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт 1, 2, 3, 4 або 5.");
+                    System.out.println("Помилка: оберіть пункт 1..7.");
                     break;
             }
         }
@@ -62,7 +63,7 @@ public class BookDriver {
 
     private static void printHeader() {
         System.out.println("=======================================================");
-        System.out.println("Практична робота №14 | Варіант 2 | Comparator Inner");
+        System.out.println("Лабораторна робота №17 | Варіант 2 | Update & Delete");
         System.out.println("Студент: Москаленко Дмитро, група ДСВ1-102");
         System.out.println("=======================================================");
     }
@@ -71,10 +72,106 @@ public class BookDriver {
         System.out.println("\n=== Головне меню ===");
         System.out.println("1. Пошук об'єкта");
         System.out.println("2. Створити / додати об'єкт до бібліотеки");
-        System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Вивести відсортовану інформацію про всі книги");
-        System.out.println("5. Завершити роботу програми (зберегти у input.txt)");
+        System.out.println("3. Модифікувати книгу");
+        System.out.println("4. Видалити книгу");
+        System.out.println("5. Вивести інформацію про всі об'єкти");
+        System.out.println("6. Вивести відсортовану інформацію про всі книги");
+        System.out.println("7. Завершити роботу програми (зберегти у input.txt)");
         System.out.print("Ваш вибір: ");
+    }
+
+    private static void updateBookMenu(Scanner scanner, Library library) {
+        List<BookItem> items = library.getItems();
+        if (items.isEmpty()) {
+            System.out.println("Бібліотека порожня. Модифікувати нічого.");
+            return;
+        }
+
+        printLibrary(library);
+        int idx = readInt(scanner, "Оберіть номер книги для модифікації (1.." + items.size() + "): ") - 1;
+        if (idx < 0 || idx >= items.size()) {
+            System.out.println("Помилка: невірний номер книги.");
+            return;
+        }
+
+        Book current = items.get(idx).getBook();
+        String title = current.getTitle();
+        String author = current.getAuthor();
+        int year = current.getYear();
+        double price = current.getPrice();
+
+        System.out.println("\nОберіть атрибут для зміни:");
+        System.out.println("1. Назва");
+        System.out.println("2. Автор");
+        System.out.println("3. Рік видання");
+        System.out.println("4. Ціна");
+        System.out.println("0. Скасувати");
+        System.out.print("Ваш вибір: ");
+        String attr = scanner.nextLine().trim();
+
+        try {
+            switch (attr) {
+                case "1":
+                    title = readNonEmptyLine(scanner, "Нова назва: ");
+                    break;
+                case "2":
+                    author = readNonEmptyLine(scanner, "Новий автор: ");
+                    break;
+                case "3":
+                    year = readInt(scanner, "Новий рік видання: ");
+                    break;
+                case "4":
+                    price = readDouble(scanner, "Нова ціна: ");
+                    break;
+                case "0":
+                    System.out.println("Модифікацію скасовано.");
+                    return;
+                default:
+                    System.out.println("Помилка: невірний вибір атрибута.");
+                    return;
+            }
+
+            Book updated = new ConcreteBook(title, author, year, price,
+                    current.getIsbn(), current.getPublisher(), current.getGenre(), current.getFormat());
+            boolean ok = library.update(current, updated);
+            if (ok) {
+                System.out.println("Книгу успішно оновлено.");
+            } else {
+                System.out.println("Об'єкт не знайдено у колекції.");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
+    }
+
+    private static void deleteBookMenu(Scanner scanner, Library library) {
+        List<BookItem> items = library.getItems();
+        if (items.isEmpty()) {
+            System.out.println("Бібліотека порожня. Видаляти нічого.");
+            return;
+        }
+
+        printLibrary(library);
+        int idx = readInt(scanner, "Оберіть номер книги для видалення (1.." + items.size() + "): ") - 1;
+        if (idx < 0 || idx >= items.size()) {
+            System.out.println("Помилка: невірний номер книги.");
+            return;
+        }
+
+        Book target = items.get(idx).getBook();
+        System.out.print("Підтвердити видалення \"" + target.getTitle() + "\" (y/n)? ");
+        String confirm = scanner.nextLine().trim().toLowerCase(Locale.ROOT);
+        if (!"y".equals(confirm) && !"yes".equals(confirm)) {
+            System.out.println("Видалення скасовано.");
+            return;
+        }
+
+        boolean removed = library.delete(target);
+        if (removed) {
+            System.out.println("Книгу успішно видалено.");
+        } else {
+            System.out.println("Об'єкт не знайдено у колекції.");
+        }
     }
 
     private static void sortMenu(Scanner scanner, Library library) {
@@ -126,7 +223,6 @@ public class BookDriver {
             System.out.println("1. Пошук за автором");
             System.out.println("2. Пошук за жанром");
             System.out.println("3. Пошук за діапазоном цін");
-            System.out.println("4. Пошук за UUID");
             System.out.println("0. Повернутися до головного меню");
             System.out.print("Ваш вибір: ");
             String choice = scanner.nextLine().trim();
@@ -154,21 +250,8 @@ public class BookDriver {
                     printSearchResults("ціна [" + minPrice + "; " + maxPrice + "]",
                             library.findBooksByPriceRange(minPrice, maxPrice));
                     break;
-                case "4":
-                    String uuidInput = readNonEmptyLine(scanner, "Введіть UUID: ");
-                    try {
-                        BookItem found = library.findBookByUuid(uuidInput);
-                        if (found == null) {
-                            System.out.println("Книгу з таким UUID не знайдено.");
-                        } else {
-                            System.out.println("Знайдено: " + found);
-                        }
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Помилка: некоректний формат UUID.");
-                    }
-                    break;
                 default:
-                    System.out.println("Помилка: оберіть 1..4 або 0.");
+                    System.out.println("Помилка: оберіть 1..3 або 0.");
                     break;
             }
         }

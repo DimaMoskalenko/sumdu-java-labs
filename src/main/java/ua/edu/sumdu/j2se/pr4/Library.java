@@ -44,6 +44,52 @@ public class Library {
         items.add(new BookItem(bk, quantity));
     }
 
+    /**
+     * Оновлює дані існуючої книги у фонді.
+     *
+     * @param existingObject об'єкт для пошуку у колекції
+     * @param newObject      нові дані книги
+     * @return true, якщо оновлення виконано, інакше false
+     */
+    public boolean update(Book existingObject, Book newObject) {
+        if (existingObject == null || newObject == null) {
+            return false;
+        }
+        for (int i = 0; i < items.size(); i++) {
+            BookItem current = items.get(i);
+            Book currentBook = current.getBook();
+            if (currentBook.equals(existingObject)
+                    || currentBook.getIsbn().equalsIgnoreCase(existingObject.getIsbn())) {
+                int quantity = current.getQuantity().intValue();
+                items.set(i, new BookItem(newObject, quantity));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Видаляє книгу з фонду бібліотеки.
+     *
+     * @param existingObject об'єкт для видалення
+     * @return true, якщо видалення виконано, інакше false
+     */
+    public boolean delete(Book existingObject) {
+        if (existingObject == null) {
+            return false;
+        }
+        for (int i = 0; i < items.size(); i++) {
+            BookItem current = items.get(i);
+            Book currentBook = current.getBook();
+            if (currentBook.equals(existingObject)
+                    || currentBook.getIsbn().equalsIgnoreCase(existingObject.getIsbn())) {
+                items.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public List<BookItem> getItems() {
         return Collections.unmodifiableList(items);
     }
@@ -147,27 +193,6 @@ public class Library {
             }
         }
         return result;
-    }
-
-    /**
-     * Пошук книги за строковим представленням UUID.
-     *
-     * @param uuidText рядок UUID
-     * @return знайдений BookItem або null, якщо не знайдено
-     * @throws IllegalArgumentException якщо формат UUID некоректний
-     */
-    public BookItem findBookByUuid(String uuidText) {
-        if (uuidText == null || uuidText.trim().isEmpty()) {
-            throw new IllegalArgumentException("UUID не може бути порожнім.");
-        }
-        java.util.UUID parsed = java.util.UUID.fromString(uuidText.trim());
-        for (int i = 0; i < items.size(); i++) {
-            BookItem item = items.get(i);
-            if (parsed.equals(item.getBook().getUuid())) {
-                return item;
-            }
-        }
-        return null;
     }
 
     public List<BookItem> findBooksByPriceRange(double minPrice, double maxPrice) {
