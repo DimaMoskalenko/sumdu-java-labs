@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер для Практичної роботи №11 (Варіант 2) з контейнером Library.
+ * Консольний драйвер для Практичної роботи №14 (Варіант 2) з Comparator через анонімні класи.
  */
 public class BookDriver {
 
@@ -44,12 +44,15 @@ public class BookDriver {
                     printLibrary(library);
                     break;
                 case "4":
+                    sortMenu(scanner, library);
+                    break;
+                case "5":
                     storage.saveLibrary(INPUT_FILE, library);
                     running = false;
                     System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println("Помилка: оберіть пункт 1, 2, 3 або 4.");
+                    System.out.println("Помилка: оберіть пункт 1, 2, 3, 4 або 5.");
                     break;
             }
         }
@@ -59,7 +62,7 @@ public class BookDriver {
 
     private static void printHeader() {
         System.out.println("=======================================================");
-        System.out.println("Практична робота №11 | Варіант 2 | Library & BookItem");
+        System.out.println("Практична робота №14 | Варіант 2 | Comparator Inner");
         System.out.println("Студент: Москаленко Дмитро, група ДСВ1-102");
         System.out.println("=======================================================");
     }
@@ -69,8 +72,52 @@ public class BookDriver {
         System.out.println("1. Пошук об'єкта");
         System.out.println("2. Створити / додати об'єкт до бібліотеки");
         System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Завершити роботу програми (зберегти у input.txt)");
+        System.out.println("4. Вивести відсортовану інформацію про всі книги");
+        System.out.println("5. Завершити роботу програми (зберегти у input.txt)");
         System.out.print("Ваш вибір: ");
+    }
+
+    private static void sortMenu(Scanner scanner, Library library) {
+        if (library.getItems().isEmpty()) {
+            System.out.println("Бібліотека порожня. Сортувати нічого.");
+            return;
+        }
+
+        while (true) {
+            System.out.println("\nОберіть критерій сортування:");
+            System.out.println("1. Сортувати за назвою (А–Я)");
+            System.out.println("2. Сортувати за ціною (від дешевших до дорожчих)");
+            System.out.println("3. Сортувати за роком видання (від новіших до старіших)");
+            System.out.println("0. Повернутися в головне меню");
+            System.out.print("Ваш вибір: ");
+            String choice = scanner.nextLine().trim();
+
+            if ("0".equals(choice)) {
+                return;
+            }
+
+            switch (choice) {
+                case "1":
+                    printSortedList("за назвою (А–Я)", library.getSortedItems());
+                    break;
+                case "2":
+                    printSortedList("за ціною (зростання)", library.getSortedByPriceAsc());
+                    break;
+                case "3":
+                    printSortedList("за роком видання (спадання)", library.getSortedByYearDesc());
+                    break;
+                default:
+                    System.out.println("Помилка: оберіть критерій 1..3 або 0.");
+                    break;
+            }
+        }
+    }
+
+    private static void printSortedList(String criteria, List<BookItem> sorted) {
+        System.out.println("\n=== Відсортований список (" + criteria + "): " + sorted.size() + " ===");
+        for (int i = 0; i < sorted.size(); i++) {
+            System.out.println((i + 1) + ". " + sorted.get(i));
+        }
     }
 
     private static void searchMenu(Scanner scanner, Library library) {
@@ -126,7 +173,7 @@ public class BookDriver {
 
     private static void createObjectMenu(Scanner scanner, Library library) {
         System.out.println("\nОберіть тип об'єкта:");
-        System.out.println("1. Book");
+        System.out.println("1. Book (базова книга)");
         System.out.println("2. EBook");
         System.out.println("3. PaperBook");
         System.out.println("4. AudioBook");
@@ -191,7 +238,7 @@ public class BookDriver {
         String publisher = readNonEmptyLine(scanner, "Видавництво: ");
         BookGenre genre = readGenre(scanner);
         BookFormat format = readFormat(scanner);
-        return new Book(title, author, year, price, isbn, publisher, genre, format);
+        return new ConcreteBook(title, author, year, price, isbn, publisher, genre, format);
     }
 
     private static EBook createEBook(Scanner scanner) {
@@ -260,7 +307,9 @@ public class BookDriver {
                 System.out.println("  " + (i + 1) + ". " + values[i].getLabel());
             }
             int idx = readInt(scanner, "Номер жанру: ") - 1;
-            if (idx >= 0 && idx < values.length) return values[idx];
+            if (idx >= 0 && idx < values.length) {
+                return values[idx];
+            }
             System.out.println("Помилка: оберіть номер зі списку.");
         }
     }
@@ -273,7 +322,9 @@ public class BookDriver {
                 System.out.println("  " + (i + 1) + ". " + values[i].getLabel());
             }
             int idx = readInt(scanner, "Номер формату: ") - 1;
-            if (idx >= 0 && idx < values.length) return values[idx];
+            if (idx >= 0 && idx < values.length) {
+                return values[idx];
+            }
             System.out.println("Помилка: оберіть номер зі списку.");
         }
     }
@@ -282,7 +333,9 @@ public class BookDriver {
         while (true) {
             System.out.print(prompt);
             String line = scanner.nextLine().trim();
-            if (!line.isEmpty()) return line;
+            if (!line.isEmpty()) {
+                return line;
+            }
             System.out.println("Помилка: рядок не може бути порожнім.");
         }
     }

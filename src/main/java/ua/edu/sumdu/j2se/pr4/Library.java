@@ -2,6 +2,7 @@ package ua.edu.sumdu.j2se.pr4;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -58,6 +59,94 @@ public class Library {
     /** @return незмінюваний список позицій фонду */
     public List<BookItem> getItems() {
         return Collections.unmodifiableList(items);
+    }
+
+    /**
+     * Повертає новий відсортований список позицій фонду за Comparable базового класу Book.
+     *
+     * @return відсортований список BookItem
+     */
+    public List<BookItem> getSortedItems() {
+        Comparator<BookItem> byTitleComparator = new Comparator<BookItem>() {
+            @Override
+            public int compare(BookItem first, BookItem second) {
+                int nullCmp = compareNulls(first, second);
+                if (nullCmp != 0) {
+                    return nullCmp;
+                }
+                return first.getBook().compareTo(second.getBook());
+            }
+        };
+        return sortCopy(byTitleComparator);
+    }
+
+    /**
+     * Повертає новий список позицій, відсортований за ціною (за зростанням).
+     *
+     * @return відсортований список BookItem
+     */
+    public List<BookItem> getSortedByPriceAsc() {
+        Comparator<BookItem> byPriceComparator = new Comparator<BookItem>() {
+            @Override
+            public int compare(BookItem first, BookItem second) {
+                int nullCmp = compareNulls(first, second);
+                if (nullCmp != 0) {
+                    return nullCmp;
+                }
+                Book b1 = first.getBook();
+                Book b2 = second.getBook();
+                int cmp = Double.compare(b1.getPrice(), b2.getPrice());
+                if (cmp != 0) {
+                    return cmp;
+                }
+                return b1.compareTo(b2);
+            }
+        };
+        return sortCopy(byPriceComparator);
+    }
+
+    /**
+     * Повертає новий список позицій, відсортований за роком видання (від новіших до старіших).
+     *
+     * @return відсортований список BookItem
+     */
+    public List<BookItem> getSortedByYearDesc() {
+        Comparator<BookItem> byYearDescComparator = new Comparator<BookItem>() {
+            @Override
+            public int compare(BookItem first, BookItem second) {
+                int nullCmp = compareNulls(first, second);
+                if (nullCmp != 0) {
+                    return nullCmp;
+                }
+                Book b1 = first.getBook();
+                Book b2 = second.getBook();
+                int cmp = Integer.compare(b2.getYear(), b1.getYear());
+                if (cmp != 0) {
+                    return cmp;
+                }
+                return b1.compareTo(b2);
+            }
+        };
+        return sortCopy(byYearDescComparator);
+    }
+
+    private List<BookItem> sortCopy(Comparator<BookItem> comparator) {
+        List<BookItem> sorted = new ArrayList<>(items);
+        Collections.sort(sorted, comparator);
+        return sorted;
+    }
+
+    private static int compareNulls(BookItem first, BookItem second) {
+        if (first == second) {
+            return 0;
+        }
+        if (first == null) {
+            return -1;
+        }
+        if (second == null) {
+            return 1;
+        }
+        return 0;
     }
 
     /** @return загальна кількість одиниць книг у фонді */
