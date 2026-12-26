@@ -2,15 +2,17 @@ package ua.edu.sumdu.j2se.pr4;
 
 import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
- * Абстрактний базовий клас книги для Практичних робіт №13–14 (Варіант 2).
- * Реалізує Comparable для однозначного та стабільного сортування за назвою.
+ * Абстрактний базовий клас книги для Лабораторної роботи №16 (Варіант 2).
+ * Реалізує Comparable та Identifiable.
  */
-public abstract class Book implements Comparable<Book> {
+public abstract class Book implements Comparable<Book>, Identifiable {
 
     private static final int MAX_YEAR = 2026;
 
+    private UUID uuid;
     private String title;
     private String author;
     private int year;
@@ -22,6 +24,7 @@ public abstract class Book implements Comparable<Book> {
 
     public Book(String title, String author, int year, double price,
                 String isbn, String publisher, BookGenre genre, BookFormat format) {
+        this.uuid = UUID.randomUUID();
         setTitle(title);
         setAuthor(author);
         setYear(year);
@@ -36,6 +39,7 @@ public abstract class Book implements Comparable<Book> {
         if (other == null) {
             throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
         }
+        this.uuid = other.uuid != null ? other.uuid : UUID.randomUUID();
         this.title = other.title;
         this.author = other.author;
         this.year = other.year;
@@ -44,6 +48,18 @@ public abstract class Book implements Comparable<Book> {
         this.publisher = other.publisher;
         this.genre = other.genre;
         this.format = other.format;
+    }
+
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    public void setUuid(UUID uuid) {
+        if (uuid == null) {
+            throw new IllegalArgumentException("UUID не може бути null.");
+        }
+        this.uuid = uuid;
     }
 
     public String getTitle() { return title; }
@@ -106,8 +122,12 @@ public abstract class Book implements Comparable<Book> {
         this.format = format;
     }
 
+    public String describeShort() {
+        return getClass().getSimpleName() + ": " + title + " | UUID: " + uuid;
+    }
+
     public String describe() {
-        return "[Book] " + title + " — " + author + " (" + year + ")";
+        return "[Book] " + title + " — " + author + " (" + year + ") [UUID: " + uuid + "]";
     }
 
     @Override
@@ -147,7 +167,7 @@ public abstract class Book implements Comparable<Book> {
 
     @Override
     public String toString() {
-        return "Book{" + "title='" + title + '\'' + ", author='" + author + '\''
+        return "Book{" + "uuid=" + uuid + ", title='" + title + '\'' + ", author='" + author + '\''
                 + ", year=" + year + ", price=" + price
                 + ", isbn='" + isbn + '\'' + ", publisher='" + publisher + '\''
                 + ", genre=" + genre.getLabel() + ", format=" + format.getLabel() + '}';
@@ -162,18 +182,11 @@ public abstract class Book implements Comparable<Book> {
             return false;
         }
         Book book = (Book) o;
-        return year == book.year
-                && Double.compare(book.price, price) == 0
-                && Objects.equals(title, book.title)
-                && Objects.equals(author, book.author)
-                && Objects.equals(isbn, book.isbn)
-                && Objects.equals(publisher, book.publisher)
-                && genre == book.genre
-                && format == book.format;
+        return Objects.equals(uuid, book.uuid);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(title, author, year, price, isbn, publisher, genre, format);
+        return Objects.hash(uuid);
     }
 }

@@ -149,6 +149,27 @@ public class Library {
         return result;
     }
 
+    /**
+     * Пошук книги за строковим представленням UUID.
+     *
+     * @param uuidText рядок UUID
+     * @return знайдений BookItem або null, якщо не знайдено
+     * @throws IllegalArgumentException якщо формат UUID некоректний
+     */
+    public BookItem findBookByUuid(String uuidText) {
+        if (uuidText == null || uuidText.trim().isEmpty()) {
+            throw new IllegalArgumentException("UUID не може бути порожнім.");
+        }
+        java.util.UUID parsed = java.util.UUID.fromString(uuidText.trim());
+        for (int i = 0; i < items.size(); i++) {
+            BookItem item = items.get(i);
+            if (parsed.equals(item.getBook().getUuid())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     public List<BookItem> findBooksByPriceRange(double minPrice, double maxPrice) {
         List<BookItem> result = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
